@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { Trophy } from "lucide-react";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card } from "@/components/shared/Card";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ApiError } from "@/components/shared/ApiError";
 import { MatchCard } from "@/components/cards/MatchCard";
-import { MatchDetailSheet } from "@/components/cards/MatchDetailSheet";
 import { useFixtures } from "@/hooks/useLiveScores";
 import {
   matchesByLeague,
@@ -15,6 +15,21 @@ import {
   type DemoMatch,
 } from "@/lib/data/demoMatches";
 import { cn } from "@/lib/utils/cn";
+
+// Sheets are framer-motion-heavy — keep them out of the route's critical
+// chunk (same discipline as HomeLive / the Lighthouse pass in v0.7.0).
+const MatchDetailSheet = dynamic(
+  () =>
+    import("@/components/cards/MatchDetailSheet").then((m) => m.MatchDetailSheet),
+  { ssr: false },
+);
+const RealMatchDetailSheet = dynamic(
+  () =>
+    import("@/components/cards/RealMatchDetailSheet").then(
+      (m) => m.RealMatchDetailSheet,
+    ),
+  { ssr: false },
+);
 
 const FILTERS: Array<{ id: MatchStatus | "all"; label: string }> = [
   { id: "all", label: "All" },
@@ -25,7 +40,9 @@ const FILTERS: Array<{ id: MatchStatus | "all"; label: string }> = [
 
 export function ScoresView() {
   const [filter, setFilter] = useState<MatchStatus | "all">("all");
-  const [openId, setOpenId] = useState<number | null>(null);
+  // Whole-match state (not just the id) so the sheet branch can tell demo
+  // fixtures (full six-tab sheet) from real ones (overview-only sheet).
+  const [selected, setSelected] = useState<DemoMatch | null>(null);
 
   const { data, isLoading, isError, error, refetch, isFetching } =
     useFixtures({
@@ -95,21 +112,17 @@ export function ScoresView() {
                 {league}
               </h2>
               <div className="grid gap-2 md:grid-cols-2">
-                {items.map((m: DemoMatch) =>
-                  m.detailAvailable !== false ? (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setOpenId(m.id)}
-                      className="text-left transition-transform active:scale-[0.99]"
-                      aria-label={`Open match details: ${m.homeTeam} vs ${m.awayTeam}`}
-                    >
-                      <MatchCard match={m} />
-                    </button>
-                  ) : (
-                    <MatchCard key={m.id} match={m} />
-                  ),
-                )}
+                {items.map((m: DemoMatch) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setSelected(m)}
+                    className="text-left transition-transform active:scale-[0.99]"
+                    aria-label={`Open match details: ${m.homeTeam} vs ${m.awayTeam}`}
+                  >
+                    <MatchCard match={m} />
+                  </button>
+                ))}
               </div>
             </section>
           ))}
@@ -117,8 +130,12 @@ export function ScoresView() {
       )}
 
       <MatchDetailSheet
-        fixtureId={openId}
-        onClose={() => setOpenId(null)}
+        fixtureId={selected && selected.detailAvailable !== false ? selected.id : null}
+        onClose={() => setSelected(null)}
+      />
+      <RealMatchDetailSheet
+        match={selected?.detailAvailable === false ? selected : null}
+        onClose={() => setSelected(null)}
       />
     </div>
   );

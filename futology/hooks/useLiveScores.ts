@@ -5,6 +5,7 @@ import { api } from "@/lib/api/client";
 import { getStandingsAuto } from "@/lib/api/standingsAuto";
 import { getScorersAuto } from "@/lib/api/scorersAuto";
 import { getFixturesAuto } from "@/lib/api/fixturesAuto";
+import { getMatchOverviewAuto } from "@/lib/api/matchOverviewAuto";
 import type { MatchStatus } from "@/lib/data/demoMatches";
 
 const LIVE_POLL_MS = 30_000;
@@ -51,6 +52,21 @@ export function useMatchDetail(fixtureId: number | null) {
     queryKey: ["football", "match", fixtureId],
     queryFn: () => api.match({ fixtureId: fixtureId as number }),
     enabled: fixtureId !== null,
+  });
+}
+
+/**
+ * Fetches overview-only data for a real (proxy-sourced) fixture via
+ * `getMatchOverviewAuto`. Resolves `null` both when unconfigured and on
+ * proxy errors — callers distinguish loading (`isPending`) from failure
+ * (`data === null`). Pass `null` to disable.
+ */
+export function useRealMatchOverview(matchId: number | null) {
+  return useQuery({
+    queryKey: ["football", "real-match-overview", matchId],
+    queryFn: () => getMatchOverviewAuto(matchId as number),
+    enabled: matchId !== null,
+    staleTime: 60_000,
   });
 }
 
