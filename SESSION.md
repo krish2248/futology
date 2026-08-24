@@ -2012,6 +2012,8 @@ code).
 - `CHANGELOG.md` — MODIFIED (Unreleased section)
 - `SESSION.md` — MODIFIED (this entry)
 
+**Commits:** `c56638b` (feature) · `6ae9dd6` (schema block) · `2ddeba6` (pwa manifest regen) · `ab3e258` (docs) — all pushed to `origin/main`.
+
 **Next session (Session 32) starts here:**
 1. If Sonik has run the SQL block: two-browser smoke-test of live leaderboards
    (sign in as two users, join the same league, settle predictions in one,
