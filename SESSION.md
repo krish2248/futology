@@ -89,7 +89,11 @@ is false in the local build).
 
 ---
 
-## ▶ START HERE TOMORROW (cold-start playbook, as of Session 32 · 2026-08-24)
+## ▶ START HERE TOMORROW — WE DO EVERYTHING (cold-start playbook, as of Session 32 · 2026-08-24)
+
+**Tomorrow's plan is: finish the project in one sitting.** All code is done and
+pushed. Everything below is clicks + smoke-tests, ordered so each step unlocks
+the next.
 
 **Quick resume commands:**
 ```bash
@@ -100,19 +104,28 @@ npx tsc --noEmit                        # should be clean (run in futology/)
 npx playwright test                     # 40/40 (run in futology/)
 cd ..\ml-service ; .venv\Scripts\python.exe -m pytest -q   # 41/41
 ```
-Visit **https://krishsoni1-futology.hf.space/health** — if `mode` is still `"stub"`, the ML/football-data secrets are still unset and the live site keeps serving demo data.
 
 **Where we are:** Supabase cutover **parts 1-3 + Session 31 live leaderboards** done, plus **Session 32's two completions**: league-member display names (column + write-through, leaderboards show who's who) and the overview-only `RealMatchDetailSheet` so real fixtures are no longer dead cards. Every remaining code item from the bible is now built; **all that's left is blocked on Sonik-side actions** (secrets, SQL blocks, Vercel). All green: `tsc` · `lint` · `build` · Playwright 40/40 · ruff · pytest 41/41.
 
-**Sonik actions still pending (one-time, no code):**
-1. **Supabase redirect allowlist** — add `https://krish2248.github.io/futology/onboarding` to Supabase → Authentication → URL Configuration → Redirect URLs. Until then live magic-link sign-in is rejected on redirect.
-2. **Run BOTH idempotent SQL blocks** at the bottom of `supabase/schema.sql` in the Supabase SQL editor: "LEAGUE MEMBER REALTIME (Session 31)" and "LEAGUE MEMBER DISPLAY NAMES (Session 32)". Safe to re-run. Without them the Realtime subscription receives no events and member names stay blank.
-3. **ML/football-data secrets** (unchanged since Session 23) — 4 HF Space secrets + 2 GitHub repo secrets (see Session 24).
+## 🗓️ TOMORROW'S CHECKLIST — do these top to bottom
 
-**What's left (future sessions):**
-1. **Live smoke-test** — once secrets land: `/scores`, `/leagues/39`, club pages for real data; then OTP login, follow toggle, prediction, league join, poll vote, Realtime notification; plus a real-fixture click-through of the new overview sheet.
-2. **Vercel target** — deploy on Vercel with SSR middleware + Supabase cookie auth (separate from GH Pages demo). See `docs/SUPABASE_CUTOVER.md`.
-3. **Real-data swaps** (optional quality upgrades, credentials needed) — Reddit+RoBERTa sentiment, FBref player stats for transfer regressor.
+**Part A — Sonik's one-time setup (~15 min of dashboard clicks):**
+1. **Supabase redirect allowlist** — Supabase → Authentication → URL Configuration → Redirect URLs → add `https://krish2248.github.io/futology/onboarding`. *(Unblocks live magic-link sign-in.)*
+2. **Run BOTH idempotent SQL blocks** — paste each block at the bottom of `supabase/schema.sql` into the Supabase SQL editor and run: "LEAGUE MEMBER REALTIME (Session 31)" and "LEAGUE MEMBER DISPLAY NAMES (Session 32)". Safe to re-run. *(Unblocks Realtime events + member names.)*
+3. **4 HF Space secrets** (https://huggingface.co/spaces/krishsoni1/futology → Settings): `ML_SERVICE_TOKEN`, `ML_ALLOWED_ORIGINS`, `ML_MODE=trained`, `FOOTBALL_DATA_KEY`.
+4. **2 GitHub repo secrets** (krish2248/futology → Settings → Secrets → Actions): `NEXT_PUBLIC_ML_API_URL=https://krishsoni1-futology.hf.space`, `NEXT_PUBLIC_ML_API_TOKEN=<same value as ML_SERVICE_TOKEN>`. Then push any commit (or re-run the last deploy workflow) so GH Pages rebuilds with them.
+
+**Part B — verification ladder (assistant drives, ~20 min):**
+1. `GET https://krishsoni1-futology.hf.space/health` → expect `"mode":"trained"` (was `"stub"`).
+2. Live site https://krish2248.github.io/futology/: `/scores` + `/leagues/39` + a club page show **real standings, scorers, fixtures**.
+3. Click a real fixture → new overview-only sheet opens (venue/referee/H2H); demo fixtures still open the six-tab sheet.
+4. OTP login on the live site (redirect allowlist from step A1), then: toggle a follow, make a prediction, create/join a league with a second account, vote in a poll.
+5. Two-browser test: settle predictions in account 1 → account 2's leaderboard updates **live** (Realtime) with names shown.
+6. Notification arrives via Realtime without refresh.
+
+**Part C — release:**
+1. Write the v0.8.0 changelog entry ("Supabase persistence + Realtime, live leaderboards, real-fixture overviews") and tag `v0.8.0`.
+2. Optional stretch: Vercel target with SSR middleware + cookie auth (`docs/SUPABASE_CUTOVER.md`), and the quality swaps (Reddit+RoBERTa sentiment, FBref transfer features).
 
 ---
 
