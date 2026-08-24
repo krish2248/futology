@@ -7,6 +7,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **League-member display names** — `prediction_league_members.display_name` (schema column + idempotent `ALTER` for the live DB), captured from user metadata at create/join and refreshed on every stats recompute; leaderboards now show who's who instead of blank rows.
+- **Overview-only detail sheet for real fixtures** — real (proxy-sourced) fixtures now open a purpose-built `RealMatchDetailSheet` (kickoff, venue, matchday, referee, half-time score, last meetings) instead of being dead static cards. Fed by one upstream call: new ML-service endpoint `GET /proxy/matches/{id}/head2head` returns current-match overview fields + prior meetings in a single request. The full six-tab sheet stays demo-only since football-data's free tier carries no lineups/stats/events.
+- **`getMatchOverviewAuto` / `useRealMatchOverview`** — client fetch module + query hook following the existing `*Auto` discipline (no-op unconfigured, graceful `null` on proxy errors).
 - **Supabase prediction-league Realtime** — `subscribeToLeagueMembers()` in `lib/supabase/leaguesSync.ts` streams INSERT/UPDATE/DELETE on `prediction_league_members` and refetches the affected league's member list into the store, so leaderboards update live across users without a manual refresh. Self-contained (no callback); the bridge manages the unsubscribe handle.
 - **`updateLeagueMembers` store action** — set-only patch that replaces one league's member list, used exclusively by the Realtime subscription.
 - **Schema: league-member realtime + co-member visibility** — idempotent block appended to `supabase/schema.sql`: adds `prediction_league_members` to the `supabase_realtime` publication, sets `REPLICA IDENTITY FULL` (DELETE events carry `league_id`/`user_id`), and adds a `Co-members view league members` SELECT policy via a `SECURITY DEFINER` helper (`is_league_co_member`) so Realtime applies RLS correctly for shared leaderboards. Safe to re-run in the SQL editor on the already-applied schema.
@@ -17,7 +20,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Store hydration actions** — `setFollowedLeagues`, `setFollowedClubs`, `setFollowedPlayers`, `setFollowedTournaments`, `setPredictions`, `setNotifications` for rehydrating the Zustand store from Supabase.
 
 ### Changed
-- **`SupabaseSessionBridge` rehydrates follows + predictions + notifications + leagues + poll votes** on every auth state change, sets up a Realtime subscription for live notifications, and now also subscribes to live prediction-league member changes (both handles cleaned up on sign-out/unmount).
+- **`/scores` and the home live strip** now route every fixture to a detail view: demo fixtures to the six-tab sheet, real ones to the overview sheet (branching on `detailAvailable`).
+- **`/scores` first-load JS 169 → 117 kB** — both detail sheets are lazy-loaded there via `next/dynamic`, matching HomeLive and the v0.7.0 Lighthouse discipline.
+- **Playwright timeout 30 s → 90 s** — dev-server on-demand compilation under full-parallel workers could exceed the default; production builds are static and unaffected.
+- **`SupabaseSessionBridge` rehydrates follows + predictions + notifications + leagues + poll votes** on every auth state change, sets up a Realtime subscription for live notifications, and also subscribes to live prediction-league member changes (both handles cleaned up on sign-out/unmount).
 - Session store `toggle*`, prediction actions (`upsertPrediction`, `deletePrediction`, `settlePrediction`), `addNotification`, and `markAllNotificationsRead` all fire fire-and-forget Supabase syncs via dynamic imports when Supabase is configured.
 - `settlePrediction` now delegates notification creation to `addNotification` instead of constructing it inline — ensures the Supabase sync path is consistent.
 
