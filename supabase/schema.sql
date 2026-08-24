@@ -298,3 +298,48 @@ CREATE TRIGGER profiles_timestamp BEFORE UPDATE ON profiles
 ALTER PUBLICATION supabase_realtime ADD TABLE notifications;
 ALTER PUBLICATION supabase_realtime ADD TABLE poll_votes;
 ALTER PUBLICATION supabase_realtime ADD TABLE match_sentiment_snapshots;
+
+-- ====================
+-- LEAGUE MEMBER REALTIME (Session 31)
+-- Lets co-members of a league see each other's member rows (shared
+-- leaderboards) and streams INSERT/UPDATE/DELETE on prediction_league_members
+-- to subscribers. This whole block is idempotent — safe to re-run in the
+-- SQL editor on an already-applied schema.
+-- ====================
+
+-- DELETE change events only carry the primary key under the default replica
+-- identity; FULL lets subscribers see which league/user was removed.
+ALTER TABLE prediction_league_members REPLICA IDENTITY FULL;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication_tables
+    WHERE pubname = 'supabase_realtime' AND tablename = 'prediction_league_members'
+  ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE prediction_league_members;
+  END IF;
+END $$;
+
+-- Membership check for the co-member SELECT policy below. SECURITY DEFINER
+-- so the subquery doesn't recurse into this table's own RLS policies.
+CREATE OR REPLACE FUNCTION public.is_league_co_member(target_league_id uuid)
+RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM prediction_league_members m
+    WHERE m.league_id = target_league_id AND m.user_id = auth.uid()
+  );
+$$;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'prediction_league_members'
+      AND policyname = 'Co-members view league members'
+  ) THEN
+    CREATE POLICY "Co-members view league members" ON prediction_league_members FOR SELECT
+      USING (auth.uid() = user_id OR is_league_co_member(league_id));
+  END IF;
+END $$;
