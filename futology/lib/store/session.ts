@@ -136,6 +136,7 @@ type SessionState = {
   setPredictions: (predictions: Prediction[]) => void;
   setNotifications: (notifications: AppNotification[]) => void;
   setPredictionLeagues: (leagues: PredictionLeague[]) => void;
+  updateLeagueMembers: (leagueId: string, members: PredictionLeagueMember[]) => void;
   setPollVotes: (votes: PollVote[]) => void;
   prependNotification: (notification: AppNotification) => void;
   signOut: () => void;
@@ -293,6 +294,12 @@ export const useSession = create<SessionState>()(
   setPredictions: (predictions) => set({ predictions }),
   setNotifications: (notifications) => set({ notifications }),
   setPredictionLeagues: (leagues) => set({ predictionLeagues: leagues }),
+  updateLeagueMembers: (leagueId, members) =>
+    set((state) => ({
+      predictionLeagues: state.predictionLeagues.map((l) =>
+        l.id === leagueId ? { ...l, members } : l,
+      ),
+    })),
   setPollVotes: (votes) => set({ pollVotes: votes }),
   prependNotification: (notification) => {
     set((state) => ({
