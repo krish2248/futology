@@ -115,6 +115,7 @@ CREATE TABLE prediction_league_members (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   league_id UUID REFERENCES prediction_leagues(id) ON DELETE CASCADE,
   user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  display_name TEXT DEFAULT '',
   total_points INTEGER DEFAULT 0,
   total_predictions INTEGER DEFAULT 0,
   correct_predictions INTEGER DEFAULT 0,
@@ -343,3 +344,12 @@ BEGIN
       USING (auth.uid() = user_id OR is_league_co_member(league_id));
   END IF;
 END $$;
+
+-- ====================
+-- LEAGUE MEMBER DISPLAY NAMES (Session 32)
+-- Leaderboards show who's who: the display name is captured from user
+-- metadata at join time and refreshed whenever stats recompute. Column is
+-- in the base CREATE TABLE above for fresh installs; this idempotent ALTER
+-- covers the already-applied database. Safe to re-run.
+-- ====================
+ALTER TABLE prediction_league_members ADD COLUMN IF NOT EXISTS display_name TEXT DEFAULT '';
