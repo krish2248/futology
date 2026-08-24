@@ -7,6 +7,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **Supabase prediction-league Realtime** — `subscribeToLeagueMembers()` in `lib/supabase/leaguesSync.ts` streams INSERT/UPDATE/DELETE on `prediction_league_members` and refetches the affected league's member list into the store, so leaderboards update live across users without a manual refresh. Self-contained (no callback); the bridge manages the unsubscribe handle.
+- **`updateLeagueMembers` store action** — set-only patch that replaces one league's member list, used exclusively by the Realtime subscription.
+- **Schema: league-member realtime + co-member visibility** — idempotent block appended to `supabase/schema.sql`: adds `prediction_league_members` to the `supabase_realtime` publication, sets `REPLICA IDENTITY FULL` (DELETE events carry `league_id`/`user_id`), and adds a `Co-members view league members` SELECT policy via a `SECURITY DEFINER` helper (`is_league_co_member`) so Realtime applies RLS correctly for shared leaderboards. Safe to re-run in the SQL editor on the already-applied schema.
 - **Supabase notifications persistence + Realtime** — `lib/supabase/notificationsSync.ts` rehydrates notifications from Supabase on login, syncs new notifications and mark-all-read, and subscribes to realtime INSERT events so notifications appear instantly without polling.
 - **`prependNotification` store action** — prepends a fully-formed `AppNotification` to the store (used by the Realtime subscription) while deduplicating by `id` and capping at 30.
 - **Supabase follow-graph sync** — `lib/supabase/followSync.ts` rehydrates `user_followed_{leagues,clubs,players,tournaments}` from Supabase on login; write-through on every `toggle*` (upsert on follow, delete on unfollow). Gated on `isSupabaseConfigured()`, uses dynamic `import()` to keep `@supabase/ssr` out of the shared chunk.
@@ -14,7 +17,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Store hydration actions** — `setFollowedLeagues`, `setFollowedClubs`, `setFollowedPlayers`, `setFollowedTournaments`, `setPredictions`, `setNotifications` for rehydrating the Zustand store from Supabase.
 
 ### Changed
-- **`SupabaseSessionBridge` rehydrates follows + predictions + notifications** on every auth state change, and sets up a Realtime subscription for live notifications.
+- **`SupabaseSessionBridge` rehydrates follows + predictions + notifications + leagues + poll votes** on every auth state change, sets up a Realtime subscription for live notifications, and now also subscribes to live prediction-league member changes (both handles cleaned up on sign-out/unmount).
 - Session store `toggle*`, prediction actions (`upsertPrediction`, `deletePrediction`, `settlePrediction`), `addNotification`, and `markAllNotificationsRead` all fire fire-and-forget Supabase syncs via dynamic imports when Supabase is configured.
 - `settlePrediction` now delegates notification creation to `addNotification` instead of constructing it inline — ensures the Supabase sync path is consistent.
 
