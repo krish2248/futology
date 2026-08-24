@@ -19,7 +19,7 @@ The whole front-end is demoable end-to-end. Building legitimate contributions th
 **Phase 6** ✅ all 7 wishlist features (Tournament Simulator, Match Momentum, Press Intensity, Referee Bias, Weather Impact, Injury Intelligence, Odds Movement Alerts)
 **Phase 7** 🔄 IN PROGRESS — ErrorBoundary ✅, Settings ✅, dark-lock indicator ✅, **GitHub Pages deploy with auto-CI workflow** ✅, **next-pwa service worker** ✅ (configured, needs testing), **Playwright E2E smoke tests** ✅ (setup complete). **Notifications Realtime subscription** ✅ (Supabase Realtime wired in bridge). Outstanding: Vercel target.
 
-When the user comes back to this project, start by reading `SESSION.md` and visiting the live URL. The block just below is the cold-start playbook. The latest session entry (Session 31) contains the "next session starts here" handoff.
+When the user comes back to this project, start by reading `SESSION.md` and visiting the live URL. The block just below is the cold-start playbook. The latest session entry (Session 32) contains the "next session starts here" handoff.
 
 ### Session 29 — 2026-07-28 (Supabase cutover, part 2 — follow-graph sync + predictions persistence)
 
@@ -89,31 +89,30 @@ is false in the local build).
 
 ---
 
-## ▶ START HERE TOMORROW (cold-start playbook, as of Session 31 · 2026-08-24)
+## ▶ START HERE TOMORROW (cold-start playbook, as of Session 32 · 2026-08-24)
 
 **Quick resume commands:**
 ```bash
 cd C:\Users\sonik\Desktop\New\Sick-Boy
 git status                              # confirm clean
-git log --oneline -5                    # latest: see Session 31 commit below
+git log --oneline -5                    # latest: see Session 32 commits below
 npx tsc --noEmit                        # should be clean (run in futology/)
 npx playwright test                     # 40/40 (run in futology/)
+cd ..\ml-service ; .venv\Scripts\python.exe -m pytest -q   # 41/41
 ```
 Visit **https://krishsoni1-futology.hf.space/health** — if `mode` is still `"stub"`, the ML/football-data secrets are still unset and the live site keeps serving demo data.
 
-**Where we are:** Supabase cutover **parts 1-3 done + pushed**, plus **Session 31's live leaderboards**: a Realtime subscription on `prediction_league_members` refetches the affected league's members into the store on any join/leave/points-update, so co-members' leaderboards update without refresh. All green: `tsc` · `lint` · `build` (116 routes, shared JS 87.5 kB unchanged) · Playwright 40/40.
+**Where we are:** Supabase cutover **parts 1-3 + Session 31 live leaderboards** done, plus **Session 32's two completions**: league-member display names (column + write-through, leaderboards show who's who) and the overview-only `RealMatchDetailSheet` so real fixtures are no longer dead cards. Every remaining code item from the bible is now built; **all that's left is blocked on Sonik-side actions** (secrets, SQL blocks, Vercel). All green: `tsc` · `lint` · `build` · Playwright 40/40 · ruff · pytest 41/41.
 
 **Sonik actions still pending (one-time, no code):**
 1. **Supabase redirect allowlist** — add `https://krish2248.github.io/futology/onboarding` to Supabase → Authentication → URL Configuration → Redirect URLs. Until then live magic-link sign-in is rejected on redirect.
-2. **NEW (Session 31): run the league-realtime SQL block** — paste the "LEAGUE MEMBER REALTIME (Session 31)" section at the bottom of `supabase/schema.sql` into the Supabase SQL editor. It's idempotent. Without it, the new Realtime subscription receives no events and co-members still can't read each other's member rows (leaderboards show only your own row).
-3. **ML/football-data secrets** (unchanged since Session 23) — 4 HF Space secrets + 2 GitHub repo secrets (see Session 24). Re-probe `/health`; if `mode:"stub"`, standings/scorers/fixtures keep serving demo data.
+2. **Run BOTH idempotent SQL blocks** at the bottom of `supabase/schema.sql` in the Supabase SQL editor: "LEAGUE MEMBER REALTIME (Session 31)" and "LEAGUE MEMBER DISPLAY NAMES (Session 32)". Safe to re-run. Without them the Realtime subscription receives no events and member names stay blank.
+3. **ML/football-data secrets** (unchanged since Session 23) — 4 HF Space secrets + 2 GitHub repo secrets (see Session 24).
 
-**What's left (future sessions — pick any):**
-1. **Live smoke-test** — once secrets + Vercel project exist: OTP login, follow toggle, create prediction, join league, vote in poll, notification via Realtime, and now two-browser league-leaderboard live update.
+**What's left (future sessions):**
+1. **Live smoke-test** — once secrets land: `/scores`, `/leagues/39`, club pages for real data; then OTP login, follow toggle, prediction, league join, poll vote, Realtime notification; plus a real-fixture click-through of the new overview sheet.
 2. **Vercel target** — deploy on Vercel with SSR middleware + Supabase cookie auth (separate from GH Pages demo). See `docs/SUPABASE_CUTOVER.md`.
-3. **Leaderboard display names** — `PredictionLeagueMember.displayName` is empty for synced leagues; add a `display_name` column or join `profiles`.
-4. **Real-data swaps** — Reddit+RoBERTa sentiment, FBref player stats for transfer regressor.
-5. **Optional polish** — minimal real MatchDetail (overview-only) for real fixtures.
+3. **Real-data swaps** (optional quality upgrades, credentials needed) — Reddit+RoBERTa sentiment, FBref player stats for transfer regressor.
 
 ---
 
@@ -2026,14 +2025,103 @@ code).
 
 ---
 
+### Session 32 — 2026-08-24 (display names + real-fixture overview sheet — last code items done)
+
+**Goal:** Work the two remaining non-blocked items from Session 31's handoff —
+#3 leaderboard display names and #5 the minimal real MatchDetail (making the
+long-deferred UX call). Both are dormant until Sonik's SQL/secrets land, same
+as the rest of the Supabase/proxy surface.
+
+**Built:**
+
+*Leaderboard display names*
+- `supabase/schema.sql` — `display_name TEXT DEFAULT ''` added to the base
+  `prediction_league_members` CREATE TABLE, plus a new idempotent
+  "LEAGUE MEMBER DISPLAY NAMES (Session 32)" block (`ADD COLUMN IF NOT EXISTS`)
+  for the already-applied live DB.
+- `futology/lib/supabase/leaguesSync.ts` — `memberFromRow` maps
+  `display_name` into the store's `displayName`; new inserts in
+  `syncCreateLeague` / `syncJoinLeagueByCode` capture the user's display name;
+  `syncRecomputeStats` also refreshes it on every recompute so renames propagate.
+
+*Real-fixture overview sheet (resolves the deferred UX call from S26/S27)*
+- The call: real fixtures get their **own minimal sheet** instead of five empty
+  tabs inside the six-tab demo sheet. football-data free tier carries venue,
+  matchday, referees and half-time score + head-to-head meetings; that's exactly
+  what renders.
+- `ml-service/app/proxy.py` — new `GET /proxy/matches/{match_id}/head2head`
+  endpoint (cached 60s): one upstream call returns both the current match's
+  overview fields and its prior meetings. `_reshape_match_detail` extends the
+  list reshape with venue/matchday/stage/referees/halfTime;
+  `_reshape_head_to_head` emits `{count, match, meetings}`.
+- `ml-service/tests/test_proxy.py` — 2 new tests: full reshape (venue,
+  referees, halfTime, slim meeting rows) and sparse-field safety (missing
+  venue/referees/score must not crash).
+- `futology/lib/api/matchOverviewAuto.ts` — NEW. `getMatchOverviewAuto(matchId)`:
+  no-op when unconfigured, `null` on any proxy error, typed
+  `RealMatchOverview` otherwise.
+- `futology/hooks/useLiveScores.ts` — `useRealMatchOverview(matchId)`;
+  loading vs failure distinguished via React Query's `isPending` / `data === null`.
+- `futology/components/cards/RealMatchDetailSheet.tsx` — NEW. Same motion shell
+  as MatchDetailSheet (Esc / backdrop click / close button); header renders
+  instantly from the clicked card, body enriches with facts list, half-time,
+  last-meetings rows, and an expectations-setting note about the free tier.
+- `futology/app/scores/ScoresView.tsx` — state now holds the whole selected
+  match; every fixture card opens *something*: demo → six-tab sheet, real →
+  overview sheet (branch on `detailAvailable`). Both sheets lazy-loaded via
+  `next/dynamic` — **/scores First Load JS 169 → 117 kB**.
+- `futology/app/HomeLive.tsx` — same branch for LiveStrip selections.
+- `futology/components/cards/MatchCard.tsx` — LiveStrip's
+  `detailAvailable !== false` gate removed: all fixtures clickable now.
+
+*Test infra*
+- `playwright.config.ts` — timeout 30s → 90s. The "all primary tabs" test
+  reproducibly exceeded 30s under 8-worker parallel load against `next dev`
+  (on-demand compile backlog), while passing single-worker in ~7s and passing
+  against the static production build. Headroom beats dropping parallelism.
+
+**Verified:** front-end `tsc --noEmit` ✓ · `next lint` ✓ · `next build` ✓
+(116 routes; shared JS ~87.6 kB) · Playwright **40/40** (50.6s, 8 workers).
+ml-service `ruff check` ✓ · `pytest -q` ✓ **41/41** (2 new h2h tests).
+
+**Files changed (Session 32):**
+- `supabase/schema.sql` — MODIFIED (display_name column + idempotent block)
+- `futology/lib/supabase/leaguesSync.ts` — MODIFIED (display_name write-through + mapping)
+- `ml-service/app/proxy.py` — MODIFIED (h2h endpoint + detail reshape)
+- `ml-service/tests/test_proxy.py` — MODIFIED (+2 tests)
+- `futology/lib/api/matchOverviewAuto.ts` — NEW
+- `futology/hooks/useLiveScores.ts` — MODIFIED (useRealMatchOverview)
+- `futology/components/cards/RealMatchDetailSheet.tsx` — NEW
+- `futology/app/scores/ScoresView.tsx` — MODIFIED (selection branching + lazy sheets)
+- `futology/app/HomeLive.tsx` — MODIFIED (same)
+- `futology/components/cards/MatchCard.tsx` — MODIFIED (LiveStrip gate removal)
+- `futology/playwright.config.ts` — MODIFIED (timeout)
+- `CHANGELOG.md` / `SESSION.md` — MODIFIED
+
+**Commits:** `09d658a` (schema) · `5520684` (display names) · `c91ab09`
+(proxy h2h) · `3ceb82e` (overview sheet) · `2cbf041` (playwright timeout) ·
+`5615394` (pwa manifest regen) + this docs commit — pushed to `origin/main`.
+
+**Project status after this session:** every feature in the bible is now built
+in code. Remaining work is exclusively Sonik-side actions (SQL blocks, redirect
+allowlist, HF/GH secrets, Vercel project) plus the post-secrets live smoke-test
+and optional quality upgrades (Reddit/FBref swaps).
+
+**Next session (Session 33) starts here:** run the smoke-tests as secrets/blocks
+land (see playbook above). If everything is lit, write the v0.8.0 changelog
+entry ("Supabase persistence + Realtime, live leaderboards, real-fixture
+overviews") and tag the release.
+
+---
+
 ## 🐛 Known Issues / Tech Debt
 
 - **Demo Supabase shim.** The login flow currently sets a `futology_session` cookie and stores user state in localStorage via Zustand. When the user provides Supabase keys, swap `lib/store/session.ts#signIn` to call `supabase.auth.signInWithOtp` and replace the cookie with the Supabase SSR session cookie. The middleware.ts contract (cookie present = authenticated) is intentionally swap-compatible.
 - **Demo data branches in API routes.** Each handler in `app/api/**` has a single `if (isDemoMode)` branch returning seeded data. Replacing the body of that branch with a `fetch` to RapidAPI / FastAPI is the entire Phase-2/3 cutover for that route. The route signature, response envelope (`{ data, demo }`) and Cache-Control header all stay the same.
 - **PredictionCard demo path on `/predictions`.** Still imports from `lib/data/demoPredictions` directly. Should be migrated to `/api/ml/predict-batch` (POST `[fixture_ids]`) once that endpoint exists.
 - **NotificationBell uses 3 hard-coded notifications.** Replace with a Supabase Realtime subscription on `notifications` table in Phase 5.
-- **Leaderboard display names empty for synced leagues.** The store's `PredictionLeagueMember.displayName` has no corresponding column in `prediction_league_members`. A future enrichment step should either add a `display_name` column or join `user_profiles`. (Session 31's co-member SELECT policy is already the prerequisite for cross-user leaderboards at all.)
-- **Session 31 league-realtime SQL not yet applied live.** The idempotent block at the bottom of `supabase/schema.sql` must be pasted into the Supabase SQL editor before `subscribeToLeagueMembers` receives any events (publication + replica identity + co-member policy). Until then leaderboards behave as in Session 30.
+- **Leaderboard display names (resolved in code, pending SQL).** Session 32 added `prediction_league_members.display_name` with write-through at create/join and refresh on recompute. Names stay blank on the live site until Sonik runs the "LEAGUE MEMBER DISPLAY NAMES (Session 32)" block in the SQL editor.
+- **Session 31/32 league SQL not yet applied live.** The two idempotent blocks at the bottom of `supabase/schema.sql` ("LEAGUE MEMBER REALTIME" + "LEAGUE MEMBER DISPLAY NAMES") must be pasted into the Supabase SQL editor before `subscribeToLeagueMembers` receives events or member names populate. Until then leaderboards behave as in Session 30.
 - **`SearchModal` reads `lib/data/*` directly.** Could be migrated to `/api/football/search` for consistency, but the current local search is already debounced and fast — defer until there's a reason.
 - **Inline Tailwind components stand in for shadcn/ui primitives.** Working fine; decision deferred — install shadcn for the Sheet/Tabs/Dialog primitives in Phase 2 if a feature needs them, otherwise stay custom.
 
