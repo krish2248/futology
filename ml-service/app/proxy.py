@@ -159,6 +159,25 @@ async def team_detail(team_id: int):
     return _reshape_team(data)
 
 
+@router.get("/matches/{match_id}/head2head")
+async def match_head_to_head(
+    match_id: int,
+    limit: int = Query(5, ge=1, le=50),
+):
+    """One match's detail plus its previous meetings, in one upstream call.
+
+    football-data.org's head2head response carries both the current match
+    object and the prior encounters — exactly what the front-end's
+    overview-only real-fixture sheet needs, without a second request.
+    Cached 60s so live scores stay fresh.
+    """
+    key = f"h2h:{match_id}:{limit}"
+    data = await _cached(
+        key, 60.0, lambda: _fetch(f"matches/{match_id}/head2head", {"limit": limit})
+    )
+    return _reshape_head_to_head(data)
+
+
 @router.get("/teams/{team_id}/matches")
 async def team_matches(
     team_id: int,
@@ -268,6 +287,32 @@ def _reshape_matches(raw: dict[str, Any]) -> dict[str, Any]:
     return {
         "count": raw.get("resultSet", {}).get("count"),
         "matches": [_reshape_match(m) for m in raw.get("matches", [])],
+    }
+
+
+def _reshape_match_detail(m: dict[str, Any]) -> dict[str, Any]:
+    """Single-match reshape with the overview fields the list reshape drops:
+    venue, matchday/stage, referees and half-time score. football-data's free
+    tier carries no lineups/stats/events — this is deliberately everything
+    the endpoint can honestly provide."""
+    out = _reshape_match(m)
+    out["venue"] = m.get("venue")
+    out["matchday"] = m.get("matchday")
+    out["stage"] = m.get("stage")
+    out["referees"] = [
+        {"name": r.get("name"), "role": r.get("role")}
+        for r in m.get("referees") or []
+    ]
+    half_time = (m.get("score") or {}).get("halfTime") or {}
+    out["halfTime"] = {"home": half_time.get("home"), "away": half_time.get("away")}
+    return out
+
+
+def _reshape_head_to_head(raw: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "count": raw.get("count"),
+        "match": _reshape_match_detail(raw.get("match") or {}),
+        "meetings": [_reshape_match(m) for m in raw.get("matches", [])],
     }
 
 
