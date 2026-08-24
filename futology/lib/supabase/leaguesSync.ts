@@ -13,12 +13,16 @@ function db() {
 function memberFromRow(m: any): PredictionLeagueMember {
   return {
     userId: m.user_id,
-    displayName: "",
+    displayName: m.display_name ?? "",
     totalPoints: m.total_points,
     totalPredictions: m.total_predictions,
     correctPredictions: m.correct_predictions,
     joinedAt: m.joined_at,
   };
+}
+
+function currentUserDisplayName(): string {
+  return useSession.getState().user?.displayName ?? "";
 }
 
 export async function rehydrateLeagues(userId: string): Promise<void> {
@@ -93,6 +97,7 @@ export async function syncCreateLeague(
   await s.from("prediction_league_members").insert({
     league_id: leagueId,
     user_id: userId,
+    display_name: currentUserDisplayName(),
     total_points: points,
     total_predictions: totalPreds,
     correct_predictions: correctPreds,
@@ -137,6 +142,7 @@ export async function syncJoinLeagueByCode(inviteCode: string): Promise<Predicti
   await s.from("prediction_league_members").insert({
     league_id: league.id,
     user_id: userId,
+    display_name: currentUserDisplayName(),
     total_points: points,
     total_predictions: totalPreds,
     correct_predictions: correctPreds,
@@ -174,7 +180,12 @@ export async function syncRecomputeStats(): Promise<void> {
 
   await s
     .from("prediction_league_members")
-    .update({ total_points: points, total_predictions: totalPreds, correct_predictions: correctPreds })
+    .update({
+      display_name: currentUserDisplayName(),
+      total_points: points,
+      total_predictions: totalPreds,
+      correct_predictions: correctPreds,
+    })
     .eq("user_id", userId);
 }
 
