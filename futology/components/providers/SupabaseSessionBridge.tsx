@@ -51,16 +51,22 @@ export function SupabaseSessionBridge() {
       } = await supabase.auth.getSession();
       if (!active) return;
       let notifUnsub: (() => void) | null = null;
+      let leaguesUnsub: (() => void) | null = null;
 
       async function rehydrateUser(userId: string) {
-        const [{ rehydrateFollows }, { rehydratePredictions }, { rehydrateNotifications, subscribeToNotifications }, { rehydrateLeagues }, { rehydratePollVotes }] =
-          await Promise.all([
-            import("@/lib/supabase/followSync"),
-            import("@/lib/supabase/predictionsSync"),
-            import("@/lib/supabase/notificationsSync"),
-            import("@/lib/supabase/leaguesSync"),
-            import("@/lib/supabase/pollsSync"),
-          ]);
+        const [
+          { rehydrateFollows },
+          { rehydratePredictions },
+          { rehydrateNotifications, subscribeToNotifications },
+          { rehydrateLeagues, subscribeToLeagueMembers },
+          { rehydratePollVotes },
+        ] = await Promise.all([
+          import("@/lib/supabase/followSync"),
+          import("@/lib/supabase/predictionsSync"),
+          import("@/lib/supabase/notificationsSync"),
+          import("@/lib/supabase/leaguesSync"),
+          import("@/lib/supabase/pollsSync"),
+        ]);
         rehydrateFollows(userId);
         rehydratePredictions(userId);
         rehydrateNotifications(userId);
@@ -70,6 +76,8 @@ export function SupabaseSessionBridge() {
         notifUnsub = subscribeToNotifications(userId, (notification) => {
           useSession.getState().prependNotification(notification);
         });
+        leaguesUnsub?.();
+        leaguesUnsub = subscribeToLeagueMembers(userId);
       }
 
       if (session?.user) {
@@ -87,6 +95,7 @@ export function SupabaseSessionBridge() {
           rehydrateUser(user.id);
         } else if (event === "SIGNED_OUT") {
           notifUnsub?.();
+          leaguesUnsub?.();
           // Only clear on an explicit sign-out — an empty INITIAL_SESSION
           // must not wipe a store that another path populated.
           useSession.getState().signOut();
@@ -95,6 +104,7 @@ export function SupabaseSessionBridge() {
       unsubscribe = () => {
         subscription.unsubscribe();
         notifUnsub?.();
+        leaguesUnsub?.();
       };
     })();
 
