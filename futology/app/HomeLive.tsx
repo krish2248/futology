@@ -8,6 +8,7 @@ import { LiveStrip } from "@/components/cards/MatchCard";
 import { LiveBadge } from "@/components/shared/LiveBadge";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { useLiveScores } from "@/hooks/useLiveScores";
+import type { DemoMatch } from "@/lib/data/demoMatches";
 
 const MatchDetailSheet = dynamic(
   () =>
@@ -15,8 +16,16 @@ const MatchDetailSheet = dynamic(
   { ssr: false },
 );
 
+const RealMatchDetailSheet = dynamic(
+  () =>
+    import("@/components/cards/RealMatchDetailSheet").then(
+      (m) => m.RealMatchDetailSheet,
+    ),
+  { ssr: false },
+);
+
 export function HomeLive() {
-  const [openId, setOpenId] = useState<number | null>(null);
+  const [selected, setSelected] = useState<DemoMatch | null>(null);
   const { data, isLoading } = useLiveScores();
   const live = data ?? [];
 
@@ -40,7 +49,7 @@ export function HomeLive() {
           ))}
         </div>
       ) : live.length > 0 ? (
-        <LiveStrip matches={live} onSelect={(m) => setOpenId(m.id)} />
+        <LiveStrip matches={live} onSelect={(m) => setSelected(m)} />
       ) : (
         <Card className="flex flex-col items-start gap-2">
           <p className="text-sm text-text-secondary">
@@ -54,7 +63,14 @@ export function HomeLive() {
           </Link>
         </Card>
       )}
-      <MatchDetailSheet fixtureId={openId} onClose={() => setOpenId(null)} />
+      <MatchDetailSheet
+        fixtureId={selected && selected.detailAvailable !== false ? selected.id : null}
+        onClose={() => setSelected(null)}
+      />
+      <RealMatchDetailSheet
+        match={selected?.detailAvailable === false ? selected : null}
+        onClose={() => setSelected(null)}
+      />
     </section>
   );
 }

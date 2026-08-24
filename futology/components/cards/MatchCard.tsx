@@ -144,7 +144,10 @@ export function LiveStrip({
       <div className="flex snap-x gap-3 pb-2">
         {matches.map((m) => (
           <div key={m.id} className="w-72 shrink-0 snap-start">
-            {onSelect && m.detailAvailable !== false ? (
+            {/* Every fixture opens a detail view now — demo fixtures get the
+                full six-tab sheet, real ones the overview-only sheet (the
+                parent branches on `detailAvailable`). */}
+            {onSelect ? (
               <button
                 type="button"
                 onClick={() => onSelect(m)}

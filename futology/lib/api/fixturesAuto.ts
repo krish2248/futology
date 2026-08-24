@@ -51,8 +51,9 @@ function toStatus(raw: string | null): MatchStatus {
  *   is one of the seeded teams the cross-walk knows. Unmapped clubs stay on
  *   demo data (the proxy keys teams by football-data IDs we don't have).
  *
- * Real proxy fixtures are tagged `detailAvailable: false` so the UI skips the
- * detail sheet (there's no real source for stats/lineups/events). Any proxy
+ * Real proxy fixtures are tagged `detailAvailable: false`, which routes them
+ * to the overview-only `RealMatchDetailSheet` instead of the full six-tab
+ * sheet (there's no free-tier source for stats/lineups/events). Any proxy
  * error falls back to demo so the live build never breaks.
  */
 export async function getFixturesAuto(params?: FixturesParams): Promise<DemoMatch[]> {
