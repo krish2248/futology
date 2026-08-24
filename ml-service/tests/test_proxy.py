@@ -241,3 +241,89 @@ def test_proxy_scorers_reshape(monkeypatch, client_with_key: TestClient) -> None
     body = res.json()
     assert body["scorers"][0]["playerName"] == "E. Haaland"
     assert body["scorers"][0]["goals"] == 22
+
+
+def test_proxy_match_head2head_reshape(monkeypatch, client_with_key: TestClient) -> None:
+    raw = {
+        "count": 1,
+        "match": {
+            "id": 12345,
+            "utcDate": "2026-05-25T19:30:00Z",
+            "status": "FINISHED",
+            "minute": None,
+            "matchday": 38,
+            "stage": "REGULAR_SEASON",
+            "venue": "Anfield",
+            "competition": {"code": "PL"},
+            "homeTeam": {"id": 64, "shortName": "Liverpool", "crest": "u"},
+            "awayTeam": {"id": 65, "shortName": "Man City", "crest": "u"},
+            "score": {
+                "fullTime": {"home": 2, "away": 1},
+                "halfTime": {"home": 1, "away": 0},
+                "winner": "HOME_TEAM",
+            },
+            "referees": [
+                {"name": "Michael Oliver", "role": "REFEREE"},
+                {"name": "Stuart Burt", "role": "ASSISTANT_REFEREE_N1"},
+            ],
+        },
+        "matches": [
+            {
+                "id": 11001,
+                "utcDate": "2025-12-01T20:15:00Z",
+                "status": "FINISHED",
+                "competition": {"code": "PL"},
+                "homeTeam": {"id": 65, "shortName": "Man City", "crest": "u"},
+                "awayTeam": {"id": 64, "shortName": "Liverpool", "crest": "u"},
+                "score": {"fullTime": {"home": 1, "away": 1}, "winner": None},
+            },
+        ],
+    }
+    _stub_httpx(monkeypatch, raw)
+    res = client_with_key.get("/proxy/matches/12345/head2head?limit=5")
+    assert res.status_code == 200, res.text
+    body = res.json()
+
+    # Current match: overview fields present, lean team shape preserved.
+    match = body["match"]
+    assert match["id"] == 12345
+    assert match["homeTeam"]["name"] == "Liverpool"
+    assert match["homeScore"] == 2
+    assert match["halfTime"] == {"home": 1, "away": 0}
+    assert match["venue"] == "Anfield"
+    assert match["matchday"] == 38
+    assert match["referees"] == [
+        {"name": "Michael Oliver", "role": "REFEREE"},
+        {"name": "Stuart Burt", "role": "ASSISTANT_REFEREE_N1"},
+    ]
+
+    # Meetings reuse the slim list reshape.
+    assert body["meetings"][0]["id"] == 11001
+    assert body["meetings"][0]["awayTeam"]["name"] == "Liverpool"
+
+
+def test_proxy_match_head2head_handles_sparse_fields(
+    monkeypatch, client_with_key: TestClient
+) -> None:
+    """Upstream may omit venue/referees/halfTime — reshape must not crash."""
+    raw = {
+        "count": 0,
+        "match": {
+            "id": 999,
+            "utcDate": "2026-08-30T14:00:00Z",
+            "status": "SCHEDULED",
+            "competition": {"code": "PL"},
+            "homeTeam": {"id": 64, "shortName": "Liverpool", "crest": "u"},
+            "awayTeam": {"id": 65, "shortName": "Man City", "crest": "u"},
+            "score": {},
+        },
+        "matches": [],
+    }
+    _stub_httpx(monkeypatch, raw)
+    res = client_with_key.get("/proxy/matches/999/head2head")
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["match"]["venue"] is None
+    assert body["match"]["referees"] == []
+    assert body["match"]["halfTime"] == {"home": None, "away": None}
+    assert body["meetings"] == []
