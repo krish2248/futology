@@ -4,7 +4,7 @@
 
 ### *Every Goal. Every Emotion. Every Insight.*
 
-A football intelligence platform — live scores, ML match predictions, playing-style clusters, live community sentiment, tactical breakdowns, transfer-value prediction, and fantasy squad optimisation. **One dark interface, one URL, one login.**
+A football site with a **public, honest prediction tracker** on real data — and a larger app (scores, clubs, prediction game, ML pages) that is still running on demo data.
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-00D563?style=for-the-badge&logo=githubpages&logoColor=black)](https://krish2248.github.io/futology/)
 [![Deploy](https://github.com/krish2248/futology/actions/workflows/deploy.yml/badge.svg)](https://github.com/krish2248/futology/actions/workflows/deploy.yml)
@@ -19,6 +19,16 @@ A football intelligence platform — live scores, ML match predictions, playing-
 </div>
 
 ---
+
+## Status, honestly
+
+| Part | Data | Where |
+|---|---|---|
+| **Prediction tracker** — Bundesliga + Premier League tables, results, Elo, win/draw/loss predictions logged before kickoff and scored against bookmakers' closing odds | **Real** (football-data.co.uk, refreshed daily by GitHub Actions) | [krish2248.github.io/futology](https://krish2248.github.io/futology/) |
+| Full app — scores, fixtures, clubs, players, prediction game, leagues, intelligence pages | **Demo data** (seeded, labelled with a banner) until API keys and Supabase are configured | [krish2248.github.io/futology/app](https://krish2248.github.io/futology/app/) |
+| ML service (FastAPI, XGBoost predictor, KMeans clusterer, transfer value) | Trained, not deployed | `ml-service/` |
+
+**Model performance (backtest, 2024/25 + 2025/26, 1,372 matches the model never saw):** log-loss 1.004 vs 1.081 for a naive baseline and 0.981 for the bookmakers' closing odds — better than naive, not as good as the market. The tracker page recomputes these numbers every day.
 
 ## 📋 Table of contents
 

@@ -52,3 +52,6 @@ lighthouse-reports/
 .DS_Store
 *.cache
 *.tmp
+tracker/data/raw/
+__pycache__/
+tracker/site/data/

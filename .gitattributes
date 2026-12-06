@@ -1,0 +1,6 @@
+* text=auto
+*.pkl binary
+*.joblib binary
+*.png binary
+*.jpg binary
+*.ico binary
