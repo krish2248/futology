@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FUTOLOGY — honest football predictions, tracked in public</title>
+<meta name="description" content="Bundesliga and Premier League win/draw/loss predictions from an Elo + form model, logged before kickoff and scored against the bookmakers afterwards. Real data, updated daily.">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./">FUTOLOGY</a>
+  <nav class="leagues" role="tablist" aria-label="League"><button role="tab" data-lg="D1" aria-selected="true">Bundesliga</button><button role="tab" data-lg="E0" aria-selected="false">Premier League</button></nav>
+  <label class="follow">Follow <select id="follow"><option value="">no club</option></select></label>
+</header>
+<main>
+  <section class="hero">
+    <h1>Predictions you can check.</h1>
+    <p class="lede">Every forecast is saved <b>before kickoff</b> and scored after the final whistle — against the bookmakers' closing odds and a naive baseline. No demo numbers: if data is missing, it says so.</p>
+    <p class="updated" id="updated"></p>
+  </section>
+  <section class="grid">
+    <article class="card" id="accuracy"><h2>How good is the model?</h2><div class="body"></div></article>
+    <article class="card" id="upcoming"><h2>Next predictions</h2><div class="body"></div></article>
+  </section>
+  <section class="grid">
+    <article class="card wide" id="table"><h2>Table</h2><div class="body"></div></article>
+    <article class="card" id="results"><h2>Latest results</h2><div class="body"></div></article>
+  </section>
+  <section class="grid">
+    <article class="card wide" id="club"><h2>Club strength (Elo)</h2><div class="body"></div></article>
+    <article class="card" id="calib"><h2>Calibration</h2><div class="body"></div></article>
+  </section>
+  <section class="card method">
+    <h2>Method</h2>
+    <p>Features available before each match: Elo ratings with home advantage (updated after every game, bigger wins move ratings more), each team's goal difference over its last five games, and the difference in rest days. A multinomial logistic regression turns them into win/draw/loss probabilities. Training uses older seasons only; evaluation uses later seasons the model never saw.</p>
+    <p><b>Log-loss</b> and <b>Brier score</b>: lower is better. The bookmakers' closing odds are the toughest benchmark in football forecasting — beating them consistently is rare. The naive baseline always predicts the historical home/draw/away rates.</p>
+    <p class="muted">Data: <a href="https://www.football-data.co.uk/">football-data.co.uk</a> (results and odds, updated a few times a week — not live scores). No betting links, no betting ads. Source code: <a href="https://github.com/krish2248/futology">github.com/krish2248/futology</a>. The full app (fixtures, clubs, prediction game — currently on demo data) is at <a href="app/">/app</a>.</p>
+  </section>
+</main>
+<footer class="foot">FUTOLOGY by <a href="https://github.com/krish2248">Krish Soni</a> · predictions for entertainment and learning, not betting advice · 18+ · <a href="https://www.bzga.de/">help with gambling</a></footer>
+<script src="app.js" type="module"></script>
+</body>
+</html>

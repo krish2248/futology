@@ -1,3 +1,4 @@
+import { isDemoMode } from "@/lib/api/config";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
@@ -53,6 +54,14 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        {isDemoMode && (
+          <div role="note" className="bg-amber-400 px-4 py-2 text-center text-sm font-semibold text-black">
+            Demo app: scores, tables and predictions on these pages are simulated sample data, not real results.{" "}
+            <a href="https://krish2248.github.io/futology/" className="underline">
+              Real results and tracked predictions →
+            </a>
+          </div>
+        )}
         <Providers>
           <AuthGate>
             <Navbar />
