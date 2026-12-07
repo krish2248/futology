@@ -56,3 +56,5 @@ tr.mine td { background: color-mix(in srgb, var(--club) 16%, transparent); font-
 @keyframes pulse { 50% { opacity: 0.25; } }
 @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .metrics { grid-template-columns: 1fr 1fr 1fr; } td:nth-child(n + 4):nth-child(-n + 8), th:nth-child(n + 4):nth-child(-n + 8) { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* below-the-fold sections are laid out only when scrolled near (cuts first-load style/layout work) */
+.grid + .grid + .grid, .method { content-visibility: auto; contain-intrinsic-size: auto 700px; }
