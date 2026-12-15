@@ -16,7 +16,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "4-2",
+   "outcome": 0,
+   "logLoss": 0.4458,
+   "brier": 0.1963,
+   "bookLogLoss": 0.4884,
+   "bookBrier": 0.2241
+  }
  },
  {
   "league": "D1",
@@ -35,7 +42,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "4-1",
+   "outcome": 0,
+   "logLoss": 1.5082,
+   "brier": 0.9472,
+   "bookLogLoss": 1.3295,
+   "bookBrier": 0.8482
+  }
  },
  {
   "league": "D1",
@@ -54,7 +68,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "1-4",
+   "outcome": 2,
+   "logLoss": 0.8201,
+   "brier": 0.4699,
+   "bookLogLoss": 1.0895,
+   "bookBrier": 0.6727
+  }
  },
  {
   "league": "D1",
@@ -73,7 +94,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "2-1",
+   "outcome": 0,
+   "logLoss": 0.4504,
+   "brier": 0.2003,
+   "bookLogLoss": 0.3885,
+   "bookBrier": 0.1562
+  }
  },
  {
   "league": "E0",
@@ -92,7 +120,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "0-2",
+   "outcome": 2,
+   "logLoss": 0.834,
+   "brier": 0.4808,
+   "bookLogLoss": 0.873,
+   "bookBrier": 0.5095
+  }
  },
  {
   "league": "E0",
@@ -111,7 +146,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "0-3",
+   "outcome": 2,
+   "logLoss": 0.6634,
+   "brier": 0.3532,
+   "bookLogLoss": 0.7561,
+   "bookBrier": 0.4222
+  }
  },
  {
   "league": "E0",
@@ -130,7 +172,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "0-0",
+   "outcome": 1,
+   "logLoss": 1.3996,
+   "brier": 0.8895,
+   "bookLogLoss": 1.3771,
+   "bookBrier": 0.8764
+  }
  },
  {
   "league": "D1",
@@ -149,7 +198,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "2-2",
+   "outcome": 1,
+   "logLoss": 1.3348,
+   "brier": 0.8313,
+   "bookLogLoss": 1.4098,
+   "bookBrier": 0.8623
+  }
  },
  {
   "league": "E0",
@@ -168,7 +224,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "3-3",
+   "outcome": 1,
+   "logLoss": 1.5119,
+   "brier": 1.0227,
+   "bookLogLoss": 1.5507,
+   "bookBrier": 1.0088
+  }
  },
  {
   "league": "E0",
@@ -187,7 +250,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "4-1",
+   "outcome": 0,
+   "logLoss": 0.4961,
+   "brier": 0.2311,
+   "bookLogLoss": 0.5209,
+   "bookBrier": 0.2491
+  }
  },
  {
   "league": "E0",
@@ -206,7 +276,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "2-1",
+   "outcome": 0,
+   "logLoss": 0.6118,
+   "brier": 0.3147,
+   "bookLogLoss": 0.587,
+   "bookBrier": 0.2963
+  }
  },
  {
   "league": "E0",
@@ -225,7 +302,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "2-2",
+   "outcome": 1,
+   "logLoss": 1.3145,
+   "brier": 0.8029,
+   "bookLogLoss": 1.1977,
+   "bookBrier": 0.7486
+  }
  },
  {
   "league": "D1",
@@ -244,7 +328,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "1-4",
+   "outcome": 2,
+   "logLoss": 0.9261,
+   "brier": 0.5495,
+   "bookLogLoss": 1.0996,
+   "bookBrier": 0.6758
+  }
  },
  {
   "league": "D1",
@@ -263,7 +354,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "3-1",
+   "outcome": 0,
+   "logLoss": 2.2538,
+   "brier": 1.3154,
+   "bookLogLoss": 1.4126,
+   "bookBrier": 0.9092
+  }
  },
  {
   "league": "E0",
@@ -282,7 +380,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "0-6",
+   "outcome": 2,
+   "logLoss": 0.7546,
+   "brier": 0.421,
+   "bookLogLoss": 0.7373,
+   "bookBrier": 0.4082
+  }
  },
  {
   "league": "D1",
@@ -301,7 +406,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "0-3",
+   "outcome": 2,
+   "logLoss": 0.7255,
+   "brier": 0.3992,
+   "bookLogLoss": 0.6638,
+   "bookBrier": 0.3536
+  }
  },
  {
   "league": "E0",
@@ -320,7 +432,14 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "2-1",
+   "outcome": 0,
+   "logLoss": 1.2483,
+   "brier": 0.776,
+   "bookLogLoss": 1.1888,
+   "bookBrier": 0.7442
+  }
  },
  {
   "league": "E0",
@@ -339,6 +458,13 @@
   ],
   "predictedAt": "2026-12-11T23:50:14Z",
   "model": "elo-form-logit-v1",
-  "result": null
+  "result": {
+   "score": "2-0",
+   "outcome": 0,
+   "logLoss": 0.7277,
+   "brier": 0.401,
+   "bookLogLoss": 1.5717,
+   "bookBrier": 0.9821
+  }
  }
 ]
