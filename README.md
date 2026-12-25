@@ -63,7 +63,7 @@ A football site with a **public, honest prediction tracker** on real data — an
 - **Prediction Leagues** — create with 8-char invite codes, join public leagues, see live leaderboards
 - **Community polls** with vote-once + animated bar fills, trending picks, accuracy leaders
 
-### 🧠 Intelligence Hub (6 ML pages)
+### 🧠 Intelligence Hub (6 pages, demo data)
 
 | Feature | What it shows |
 |---|---|
@@ -82,9 +82,11 @@ Tournament Simulator (10k Monte Carlo runs) · Match Momentum (rolling xG) · Pr
 
 ## 🚀 Live demo
 
-**[krish2248.github.io/futology](https://krish2248.github.io/futology/)** ← every feature, no login required
+**[krish2248.github.io/futology](https://krish2248.github.io/futology/)** ← the prediction tracker, on real data
 
-The demo runs against deterministic seed data so it works without backend keys. Every push to `main` redeploys automatically via GitHub Actions.
+**[krish2248.github.io/futology/app](https://krish2248.github.io/futology/app/)** ← the full app, demo data, no login required
+
+The tracker refreshes every morning through GitHub Actions. The app runs on fixed seed data, so it works without backend keys. Every push to `main` redeploys both.
 
 > **Why GH Pages stays demo-only.** Pages is static — no middleware, no route handlers, no edge runtime. The Vercel target (planned) re-enables real Supabase auth and RapidAPI proxying. See [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
 
@@ -117,49 +119,32 @@ npx playwright test   # E2E suite
 
 **Frontend** · Next.js 14 (App Router) · TypeScript strict · Tailwind 3.4 · Framer Motion · TanStack Query · Zustand · Lucide
 
-**Data & ML (planned)** · Supabase Postgres + Auth + Realtime · API-Football (RapidAPI) · FastAPI ML microservice · XGBoost · KMeans + PCA · HuggingFace transformers · PuLP · SHAP
+**Tracker (live)** · Python · Elo ratings and recent form · multinomial logistic regression · football-data.co.uk
 
-**Hosting** · GitHub Pages (demo, live) · Vercel + Railway (planned, real services)
+**ML service (built, not deployed)** · FastAPI · XGBoost · KMeans + PCA · SHAP
+
+**Planned** · Supabase Postgres + Auth + Realtime · API-Football
+
+**Hosting** · GitHub Pages (demo, live) · Vercel and a host for the ML service (planned)
 
 ---
 
 ## 📂 Project layout
 
 ```
-Sick-Boy/
-├── futology/                  # Next.js app (everything ships from here)
-│   ├── app/                   # App Router pages — home, scores, predictions,
-│   │   │                      # news, intelligence (+ 6 sub-pages), extras
-│   │   │                      # (+ 7 wishlist routes), profile, login,
-│   │   │                      # onboarding, clubs/[id], leagues/[id],
-│   │   │                      # players/[id]
-│   │   └── intelligence/      # 6 ML pages + 7 wishlist sub-pages
-│   ├── components/
-│   │   ├── layout/            # Navbar, MobileNav, AuthGate, NotificationBell
-│   │   ├── shared/            # Card, EmptyState, ErrorBoundary, *Skeleton, ...
-│   │   ├── cards/             # MatchCard, MatchDetailSheet, NewsCard, StandingsTable
-│   │   ├── predictions/       # ScoresPicker, PredictionForm, leagues, community
-│   │   ├── intelligence/      # PitchSVG, FantasyPitch, sentiment, radar, picker
-│   │   └── providers/         # TanStack Query wrapper
-│   ├── hooks/                 # useLiveScores, useDebounce, useMediaQuery,
-│   │                          # useLocalStorage, useClickOutside, useEscapeKey
-│   ├── lib/
-│   │   ├── api/               # Demo client + cache headers (Supabase swap point)
-│   │   ├── ml/                # predictMatch · predictTransferValue · runSimulation
-│   │   ├── store/             # Zustand session + preferences (localStorage persist)
-│   │   ├── data/              # Seeded leagues, clubs, players, matches, news, +
-│   │   │                      # demo*.ts modules powering every Phase 4–6 page
-│   │   ├── constants/         # App metadata, navigation, intelligence, extras
-│   │   └── utils/             # cn, format, clamp, percent, pluralize, debounce, ...
-│   ├── e2e/                   # Playwright spec files (9 specs)
-│   ├── scripts/               # check_env.ts (pre-deploy validator)
-│   └── public/                # manifest.json, icon.svg, .nojekyll, robots.txt
-├── docs/                      # ARCHITECTURE · DEPLOYMENT · DEMO_DATA
-├── .github/                   # workflows/deploy.yml, issue + PR templates
-├── PROJECT_Sick-Boy.md        # The bible (vision, schema, ML specs, build plan)
-├── SESSION.md                 # Living session log — read this first
-├── CHANGELOG.md · CODE_OF_CONDUCT.md · CONTRIBUTING.md · SECURITY.md
-└── LICENSE                    # MIT
+futology/
+├── tracker/        # Real-data prediction tracker, deployed at the site root
+│   ├── pipeline/   # Python: ratings, model, backtest, scoring
+│   ├── data/       # ledger.json, every prediction written before kickoff
+│   └── site/       # The static page
+├── futology/       # Next.js app, deployed at /app/, demo data
+│   ├── app/        # Pages: scores, predictions, clubs, leagues, intelligence
+│   ├── components/ · hooks/ · lib/
+│   └── e2e/        # Playwright tests
+├── ml-service/     # FastAPI service with trained models, not deployed
+├── supabase/       # Database schema
+├── docs/           # Architecture, deployment, demo data
+└── .github/        # Daily tracker run and deploy
 ```
 
 For the deeper dive — architecture, cutover invariants, demo-data conventions — see [`docs/`](./docs).
@@ -173,7 +158,7 @@ For the deeper dive — architecture, cutover invariants, demo-data conventions 
 | 0 | Repo & Environment Setup | ✅ Complete |
 | 1 | Auth, Onboarding, Shell | ✅ Demo mode |
 | 2 | Live Data Layer & Core Pages | ✅ Demo mode + deep pages |
-| 3 | ML Service (FastAPI) | ⏳ Pending |
+| 3 | ML Service (FastAPI) | ✅ Built and trained, not deployed |
 | 4 | Intelligence Hub & ML Pages | ✅ All 6 features |
 | 5 | Predictions, Profile, Notifications | ✅ Demo mode (Resend pending) |
 | 6 | Bonus / Wishlist Features | ✅ All 7 features |
@@ -198,8 +183,7 @@ The cutover from demo to real services is mechanical — every API surface has e
 
 | Document | Purpose |
 |---|---|
-| [`PROJECT_Sick-Boy.md`](./PROJECT_Sick-Boy.md) | The bible — vision, features, schema, ML specs, build plan |
-| [`SESSION.md`](./SESSION.md) | Living session log. Read first; updated each working session |
+| [`CONTEXT.md`](./CONTEXT.md) | What each part does, its status and history |
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | High-level shape and cutover invariants |
 | [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) | GH Pages workflow, future Vercel target, rollback |
 | [`docs/DEMO_DATA.md`](./docs/DEMO_DATA.md) | Seed data conventions and identity invariants |
@@ -223,6 +207,6 @@ For security-sensitive issues, please use the disclosure path in [`SECURITY.md`]
 
 **Built for football fans everywhere.**
 
-[Live demo](https://krish2248.github.io/futology/) · [Issues](https://github.com/krish2248/futology/issues) · [Roadmap](./PROJECT_Sick-Boy.md)
+[Live demo](https://krish2248.github.io/futology/) · [Issues](https://github.com/krish2248/futology/issues) · [Roadmap](#-roadmap)
 
 </div>
