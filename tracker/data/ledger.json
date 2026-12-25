@@ -908,5 +908,195 @@
    "bookLogLoss": 1.2881,
    "bookBrier": 0.8127
   }
+ },
+ {
+  "league": "E0",
+  "date": "2026-12-26T12:30",
+  "home": "Aston Villa",
+  "away": "Leeds",
+  "p": [
+   0.5082,
+   0.249,
+   0.2428
+  ],
+  "book": [
+   0.4346,
+   0.2721,
+   0.2933
+  ],
+  "predictedAt": "2026-12-25T00:35:27Z",
+  "model": "elo-form-logit-v1",
+  "result": null
+ },
+ {
+  "league": "E0",
+  "date": "2026-12-26T15:00",
+  "home": "Everton",
+  "away": "Sunderland",
+  "p": [
+   0.4511,
+   0.264,
+   0.2848
+  ],
+  "book": [
+   0.5077,
+   0.2738,
+   0.2184
+  ],
+  "predictedAt": "2026-12-25T00:35:27Z",
+  "model": "elo-form-logit-v1",
+  "result": null
+ },
+ {
+  "league": "E0",
+  "date": "2026-12-26T15:00",
+  "home": "Fulham",
+  "away": "Brighton",
+  "p": [
+   0.2529,
+   0.2599,
+   0.4872
+  ],
+  "book": [
+   0.2418,
+   0.2592,
+   0.499
+  ],
+  "predictedAt": "2026-12-25T00:35:27Z",
+  "model": "elo-form-logit-v1",
+  "result": null
+ },
+ {
+  "league": "E0",
+  "date": "2026-12-26T15:00",
+  "home": "Ipswich",
+  "away": "Brentford",
+  "p": [
+   0.1528,
+   0.2332,
+   0.614
+  ],
+  "book": [
+   0.2102,
+   0.2303,
+   0.5594
+  ],
+  "predictedAt": "2026-12-25T00:35:27Z",
+  "model": "elo-form-logit-v1",
+  "result": null
+ },
+ {
+  "league": "E0",
+  "date": "2026-12-26T15:00",
+  "home": "Tottenham",
+  "away": "Bournemouth",
+  "p": [
+   0.3059,
+   0.2718,
+   0.4223
+  ],
+  "book": [
+   0.4221,
+   0.2677,
+   0.3102
+  ],
+  "predictedAt": "2026-12-25T00:35:27Z",
+  "model": "elo-form-logit-v1",
+  "result": null
+ },
+ {
+  "league": "E0",
+  "date": "2026-12-26T17:30",
+  "home": "Hull",
+  "away": "Liverpool",
+  "p": [
+   0.348,
+   0.2701,
+   0.3819
+  ],
+  "book": [
+   0.1721,
+   0.2118,
+   0.616
+  ],
+  "predictedAt": "2026-12-25T00:35:27Z",
+  "model": "elo-form-logit-v1",
+  "result": null
+ },
+ {
+  "league": "E0",
+  "date": "2026-12-26T20:00",
+  "home": "Newcastle",
+  "away": "Man City",
+  "p": [
+   0.278,
+   0.2629,
+   0.4591
+  ],
+  "book": [
+   0.2521,
+   0.2381,
+   0.5098
+  ],
+  "predictedAt": "2026-12-25T00:35:27Z",
+  "model": "elo-form-logit-v1",
+  "result": null
+ },
+ {
+  "league": "E0",
+  "date": "2026-12-27T14:00",
+  "home": "Coventry",
+  "away": "Chelsea",
+  "p": [
+   0.2955,
+   0.2675,
+   0.4371
+  ],
+  "book": [
+   0.2034,
+   0.2201,
+   0.5765
+  ],
+  "predictedAt": "2026-12-25T00:35:27Z",
+  "model": "elo-form-logit-v1",
+  "result": null
+ },
+ {
+  "league": "E0",
+  "date": "2026-12-27T16:30",
+  "home": "Man United",
+  "away": "Nott'm Forest",
+  "p": [
+   0.3969,
+   0.2671,
+   0.3359
+  ],
+  "book": [
+   0.4683,
+   0.2545,
+   0.2771
+  ],
+  "predictedAt": "2026-12-25T00:35:27Z",
+  "model": "elo-form-logit-v1",
+  "result": null
+ },
+ {
+  "league": "E0",
+  "date": "2026-12-27T19:00",
+  "home": "Crystal Palace",
+  "away": "Arsenal",
+  "p": [
+   0.1114,
+   0.2094,
+   0.6792
+  ],
+  "book": [
+   0.1399,
+   0.1966,
+   0.6636
+  ],
+  "predictedAt": "2026-12-25T00:35:27Z",
+  "model": "elo-form-logit-v1",
+  "result": null
  }
 ]
