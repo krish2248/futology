@@ -183,7 +183,6 @@ The cutover from demo to real services is mechanical — every API surface has e
 
 | Document | Purpose |
 |---|---|
-| [`CONTEXT.md`](./CONTEXT.md) | What each part does, its status and history |
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | High-level shape and cutover invariants |
 | [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) | GH Pages workflow, future Vercel target, rollback |
 | [`docs/DEMO_DATA.md`](./docs/DEMO_DATA.md) | Seed data conventions and identity invariants |
