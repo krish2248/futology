@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s · FUTOLOGY",
   },
   description:
-    "The definitive football intelligence platform — live scores, ML-powered match prediction, player clusters, sentiment, tactics, transfer values, and fantasy optimization.",
+    "Football demo app: scores, match prediction, player styles and transfer values on sample data.",
   applicationName: "FUTOLOGY",
   manifest: "/manifest.json",
   metadataBase: new URL(

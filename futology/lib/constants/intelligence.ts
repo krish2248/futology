@@ -7,6 +7,7 @@ import {
   Crown,
   type LucideIcon,
 } from "lucide-react";
+import { SHOW_EXPERIMENTAL } from "./flags";
 
 export type IntelFeature = {
   slug: string;
@@ -14,6 +15,8 @@ export type IntelFeature = {
   tagline: string;
   description: string;
   icon: LucideIcon;
+  /** Demo-only page without a real data source; see SHOW_EXPERIMENTAL. */
+  experimental?: boolean;
 };
 
 /**
@@ -40,6 +43,7 @@ export const INTEL_FEATURES: readonly IntelFeature[] = [
   },
   {
     slug: "sentiment",
+    experimental: true,
     title: "Sentiment Storm",
     tagline: "Reddit · live",
     description:
@@ -48,6 +52,7 @@ export const INTEL_FEATURES: readonly IntelFeature[] = [
   },
   {
     slug: "tactics",
+    experimental: true,
     title: "TacticBoard",
     tagline: "StatsBomb",
     description:
@@ -64,10 +69,15 @@ export const INTEL_FEATURES: readonly IntelFeature[] = [
   },
   {
     slug: "fantasy",
+    experimental: true,
     title: "Fantasy IQ",
     tagline: "Linear programming",
     description:
       "Optimize a 15-player squad against budget, formation and risk tolerance.",
     icon: Crown,
   },
-] as const;
+];
+
+export const VISIBLE_INTEL_FEATURES = INTEL_FEATURES.filter(
+  (f) => SHOW_EXPERIMENTAL || !f.experimental,
+);

@@ -10,13 +10,14 @@ import { Card } from "@/components/shared/Card";
 import { StatTile } from "@/components/shared/StatTile";
 import { HomeLive } from "./HomeLive";
 import { HomeNews } from "./HomeNews";
+import { APP } from "@/lib/constants/app";
 
 const QUICK_LINKS = [
   {
     href: "/scores",
     icon: Trophy,
-    title: "Live Scores",
-    description: "Today's matches, updated in real time.",
+    title: "Scores",
+    description: "How a match day looks, on demo fixtures.",
   },
   {
     href: "/predictions",
@@ -28,7 +29,7 @@ const QUICK_LINKS = [
     href: "/intelligence",
     icon: Brain,
     title: "Intelligence",
-    description: "ML-powered match, player & tactical insight.",
+    description: "Match predictions, player styles and transfer values.",
   },
 ] as const;
 
@@ -50,17 +51,20 @@ export default function HomePage() {
             <span className="text-accent">Every Emotion.</span> Every Insight.
           </h1>
           <p className="mt-3 max-w-2xl text-text-secondary">
-            One home for live scores, ML-powered match prediction, player
-            playing-style clusters, sentiment, tactics, transfer values and
-            fantasy optimization. Built for fans who want the data behind the
-            game.
+            Scores, match prediction, player styles and transfer values in one
+            app. This is a demo on sample data. For predictions on real
+            fixtures, see the{" "}
+            <a href={APP.liveUrl} className="text-accent underline">
+              prediction tracker
+            </a>
+            .
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Link
               href="/scores"
               className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-bg-primary transition-colors hover:bg-accent-hover"
             >
-              View live scores <ArrowRight className="h-4 w-4" aria-hidden />
+              View scores <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
             <Link
               href="/intelligence"

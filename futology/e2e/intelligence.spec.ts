@@ -10,7 +10,7 @@ test.describe('Intelligence Hub', () => {
     await page.goto('/intelligence');
     await expect(page.locator('main')).toBeVisible();
     const cards = page.locator('main a[href^="/intelligence/"]');
-    await expect(cards.nth(5)).toBeVisible();
+    await expect(cards.nth(2)).toBeVisible();
   });
 
   test('match predictor renders', async ({ page }) => {

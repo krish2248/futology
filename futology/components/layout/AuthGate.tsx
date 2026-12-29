@@ -5,10 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "@/lib/store/session";
 import { useIsClient } from "@/hooks/useHydratedSession";
 
-const PUBLIC_PATHS = ["/login", "/onboarding"];
+// Only personal pages need a session; everything else is open to guests.
+const PRIVATE_PATHS = ["/profile"];
 
-function isPublic(pathname: string): boolean {
-  return PUBLIC_PATHS.some(
+function isPrivate(pathname: string): boolean {
+  return PRIVATE_PATHS.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`),
   );
 }
@@ -17,7 +18,7 @@ function isPublic(pathname: string): boolean {
  * Replaces the previous middleware.ts route protection. We can't use
  * middleware with `output: 'export'` (GitHub Pages), so this client-side
  * component watches the persisted session and redirects to /login when
- * needed. Auth pages are allowlisted.
+ * needed.
  */
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const ready = useIsClient();
@@ -28,7 +29,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     if (user) return;
-    if (isPublic(pathname)) return;
+    if (!isPrivate(pathname)) return;
     const params = new URLSearchParams();
     if (pathname && pathname !== "/") params.set("next", pathname);
     const qs = params.toString();

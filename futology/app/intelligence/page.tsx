@@ -4,7 +4,8 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card } from "@/components/shared/Card";
 import { StatTile } from "@/components/shared/StatTile";
-import { INTEL_FEATURES } from "@/lib/constants/intelligence";
+import { SHOW_EXPERIMENTAL } from "@/lib/constants/flags";
+import { VISIBLE_INTEL_FEATURES } from "@/lib/constants/intelligence";
 import { EXTRA_FEATURES } from "@/lib/constants/extras";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 
@@ -16,11 +17,11 @@ export default function IntelligencePage() {
       <div className="space-y-8">
       <PageHeader
         title="Intelligence Hub"
-        description="Six ML-powered lenses on the game. Pick one to dive in."
+        description="Match predictions, player styles and transfer values, shown on demo data."
       />
 
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-        {INTEL_FEATURES.map((feature) => {
+        {VISIBLE_INTEL_FEATURES.map((feature) => {
           const Icon = feature.icon;
           return (
             <Link
@@ -59,6 +60,7 @@ export default function IntelligencePage() {
         })}
       </div>
 
+      {SHOW_EXPERIMENTAL && (
       <section>
         <div className="mb-3 flex items-end justify-between gap-2">
           <div>
@@ -106,6 +108,7 @@ export default function IntelligencePage() {
           })}
         </div>
       </section>
+      )}
 
       <section>
         <h2 className="mb-3 inline-flex items-center gap-1.5 text-lg font-semibold tracking-tight">
@@ -114,7 +117,9 @@ export default function IntelligencePage() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <StatTile label="Match accuracy" value="—" hint="Trained Phase 3" />
           <StatTile label="Player clusters" value="6" hint="KMeans" />
-          <StatTile label="Sentiment F1" value="—" hint="Reddit · RoBERTa" />
+          {SHOW_EXPERIMENTAL && (
+            <StatTile label="Sentiment F1" value="—" hint="Reddit · RoBERTa" />
+          )}
           <StatTile label="Last trained" value="—" hint="Pending" />
         </div>
       </section>
